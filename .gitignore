@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+coastal_data.gpkg
+*.gpkg-journal

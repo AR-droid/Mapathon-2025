@@ -1,0 +1,4 @@
+flask
+geopandas
+pandas
+pyogrio

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coastal Analytics Portal</title>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+
+    <!-- Leaflet & FontAwesome -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #006994;
+            --accent: #FF7F50;
+            --surface: rgba(255, 255, 255, 0.95);
+            --text: #333;
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Floating Sidebar */
+        #sidebar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 340px;
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            border: var(--glass-border);
+            z-index: 1000;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #666;
+            margin-top: 24px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 8px;
+        }
+
+        /* Layer Controls */
+        .layer-group {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .site-header:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 6px;
+        }
+
+        .layer-item:hover {
+            background: rgba(0, 105, 148, 0.05);
+            transform: translateX(5px);
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        /* Analysis Card */
+        #analysis-panel {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .stat-val {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 150px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        /* Legend */
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            margin: 8px 0;
+        }
+
+        .legend-line {
+            width: 24px;
+            height: 4px;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        /* Helpers */
+        .badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .text-danger {
+            color: #e74c3c;
+        }
+
+        .text-success {
+            color: #27ae60;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="container">
+        <div id="sidebar">
+            <h1><i class="fa-solid fa-water"></i> CoastalViz</h1>
+            <p style="font-size: 0.9rem; color: #666; line-height: 1.5;">Interactive monitoring of High Tide Lines & CRZ
+                shifts.</p>
+
+            <div id="analysis-panel">
+                <h2><i class="fa-solid fa-chart-pie"></i> Dynamic Analysis</h2>
+                <div id="stats-content"></div>
+            </div>
+
+            <div id="controls">
+                <!-- Populated by JS -->
+                <div style="text-align: center; padding: 40px; color: #999;">
+                    <i class="fa fa-spinner fa-spin fa-2x"></i><br><br>Loading Intelligence...
+                </div>
+            </div>
+
+            <h2><i class="fa-solid fa-list"></i> Legend</h2>
+            <div id="legend">
+                <div class="legend-item">
+                    <div class="legend-line" style="background: #00BFFF;"></div> HTL 2011 (Baseline)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line" style="background: #FF4500;"></div> HTL 2019 (Current)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-line" style="border-bottom: 2px dashed #32CD32; height:0;"></div> CRZ Boundary
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // 1. Initialize Map
+        const map = L.map('map', { zoomControl: false }).setView([19.0760, 72.8777], 11);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        const activeLayers = {};
+        const siteStats = {};
+        const layerBounds = {}; // Store bounds for flyTo
+        let currentChart = null;
+
+        // 2. Fetch Catalog
+        fetch('/api/catalog')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('controls');
+                container.innerHTML = '';
+
+                // Store bounds
+                data.forEach(d => {
+                    if (d.bounds) {
+                        // Convert [minx, miny, maxx, maxy] to [[miny, minx], [maxy, maxx]]
+                        // But wait, the bounds in metadata might be projected coords or WGS84 depending on extraction
+                        // The extract script extracted raw bounds.
+                        // Actually, we'll fly to bounds when layer loads.
+                    }
+                });
+
+                const sites = {};
+                data.forEach(item => {
+                    if (!sites[item.site]) sites[item.site] = [];
+                    sites[item.site].push(item);
+                });
+
+                for (const site in sites) {
+                    // Fetch stats for this site
+                    fetch(`/api/stats/${site}`)
+                        .then(res => res.json())
+                        .then(stats => {
+                            siteStats[site] = stats;
+                        });
+
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'layer-group';
+
+                    const header = document.createElement('div');
+                    header.className = 'site-header';
+                    header.innerHTML = `<strong>${site}</strong> <span class="badge">Analyze <i class="fa fa-arrow-right"></i></span>`;
+                    header.onclick = () => activateSite(site, sites[site]);
+
+                    groupDiv.appendChild(header);
+
+                    sites[site].forEach(layer => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'layer-item';
+
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.id = layer.layer_name;
+                        if (layer.year === '2019') checkbox.checked = true;
+
+                        // Trigger load immediately if checked
+                        if (checkbox.checked) toggleLayer(true, layer);
+
+                        checkbox.addEventListener('change', (e) => toggleLayer(e.target.checked, layer));
+
+                        const label = document.createElement('label');
+                        label.htmlFor = layer.layer_name;
+                        label.innerText = `${layer.layer_name.replace(/_/g, ' ')} (${layer.year})`;
+                        label.style.flex = 1;
+                        label.style.cursor = 'pointer';
+
+                        itemDiv.appendChild(checkbox);
+                        itemDiv.appendChild(label);
+                        groupDiv.appendChild(itemDiv);
+                    });
+
+                    container.appendChild(groupDiv);
+                }
+
+                // Auto-activate first site
+                const firstSite = Object.keys(sites)[0];
+                if (firstSite) setTimeout(() => activateSite(firstSite, sites[firstSite]), 1000);
+            });
+
+        // 3. Layer Styling Logic
+        function getStyle(feature, year) {
+            const props = feature.properties || {};
+            const label = (props.Label || props.Feature_Na || "").toLowerCase();
+
+            let color = '#ccc';
+            let dashArray = null;
+            let weight = 2;
+            let opacity = 0.8;
+
+            if (label.includes('high tide') || label === 'sea') {
+                color = year === '2019' ? '#FF4500' : '#00BFFF';
+                weight = 3;
+                opacity = 1;
+            } else if (label.includes('crz') || label === 'crz') {
+                color = '#32CD32';
+                dashArray = '5, 5';
+            }
+
+            return { color, weight, dashArray, opacity };
+        }
+
+        function toggleLayer(isChecked, layerMeta) {
+            if (isChecked) {
+                fetch(`/api/layer/${layerMeta.layer_name}`)
+                    .then(res => res.json())
+                    .then(geojson => {
+                        const layer = L.geoJSON(geojson, {
+                            style: (feature) => getStyle(feature, layerMeta.year),
+                            onEachFeature: (feature, l) => {
+                                l.bindPopup(`<b>${layerMeta.layer_name}</b>`);
+                                l.on('mouseover', function () { this.openPopup(); });
+                                l.on('mouseout', function () { this.closePopup(); });
+                            }
+                        }).addTo(map);
+
+                        activeLayers[layerMeta.layer_name] = layer;
+                        layerBounds[layerMeta.site] = layer.getBounds(); // Update site bounds
+                    });
+            } else {
+                if (activeLayers[layerMeta.layer_name]) {
+                    map.removeLayer(activeLayers[layerMeta.layer_name]);
+                    delete activeLayers[layerMeta.layer_name];
+                }
+            }
+        }
+
+        function activateSite(site, layers) {
+            // 1. Fly to Site
+            if (layerBounds[site]) {
+                map.flyToBounds(layerBounds[site], { padding: [50, 50], duration: 1.5 });
+            }
+
+            // 2. Update Stats
+            updateAnalysisPanel(site);
+        }
+
+        function updateAnalysisPanel(site) {
+            const panel = document.getElementById('stats-content');
+            document.getElementById('analysis-panel').style.display = 'block';
+
+            const stats = siteStats[site];
+            if (!stats) return;
+
+            const y2011 = stats['2011'];
+            const y2019 = stats['2019'];
+
+            // Prepare Data
+            const htl2011 = y2011 ? (y2011['High Tide Line'] || y2011['SEA'] || 0) : 0;
+            const htl2019 = y2019 ? (y2019['High Tide Line'] || y2019['SEA'] || 0) : 0;
+            const diff = htl2019 - htl2011;
+
+            const diffColor = diff > 0 ? 'text-danger' : 'text-success';
+            const diffIcon = diff > 0 ? '↑' : '↓';
+
+            let html = `
+            <div class="stat-card">
+                <div style="font-size:1.1rem; margin-bottom:10px; font-weight:600;">${site} Analysis</div>
+                <div class="stat-row">
+                    <span>Baseline (2011)</span>
+                    <span class="stat-val" style="color:#00BFFF">${htl2011.toFixed(2)} km</span>
+                </div>
+                <div class="stat-row">
+                    <span>Current (2019)</span>
+                    <span class="stat-val" style="color:#FF4500">${htl2019.toFixed(2)} km</span>
+                </div>
+                <hr style="border:0; border-top:1px dashed #eee; margin:10px 0;">
+                <div class="stat-row">
+                    <span>Net Change</span>
+                    <span class="stat-val ${diffColor}">${diffIcon} ${Math.abs(diff).toFixed(2)} km</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="statChart"></canvas>
+                </div>
+            </div>
+        `;
+
+            panel.innerHTML = html;
+
+            // Render Chart
+            if (currentChart) currentChart.destroy();
+            const ctx = document.getElementById('statChart').getContext('2d');
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['2011', '2019'],
+                    datasets: [{
+                        label: 'HTL Length (km)',
+                        data: [htl2011, htl2019],
+                        backgroundColor: ['#00BFFF', '#FF4500'],
+                        borderRadius: 5,
+                        barThickness: 30
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+    </script>
+</body>
+
+</html>

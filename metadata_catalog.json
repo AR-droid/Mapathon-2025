@@ -1,0 +1,158 @@
+[
+    {
+        "filename": "A_2019.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_A/LOCATION_A/A_2019.shp",
+        "site": "Site A",
+        "year": "2019",
+        "crs": "EPSG:32643",
+        "bounds": [
+            270551.73637762107,
+            2110818.8420756776,
+            271883.5808923552,
+            2113815.3290625364
+        ],
+        "feature_count": 11,
+        "geometry_type": [
+            "LineString",
+            "MultiLineString"
+        ],
+        "columns": [
+            "OBJECTID",
+            "Feature_Na",
+            "Shape_Leng",
+            "Label",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.069578"
+    },
+    {
+        "filename": "Site_2_Boundary.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_A/LOCATION_A/Site_2_Boundary.shp",
+        "site": "Site A",
+        "year": "Unknown",
+        "crs": "EPSG:32643",
+        "bounds": [
+            271311.70640790276,
+            2111826.360623188,
+            271995.391108606,
+            2113259.4591809455
+        ],
+        "feature_count": 3,
+        "geometry_type": [
+            "Polygon"
+        ],
+        "columns": [
+            "OBJECTID",
+            "CTS_CS_NO",
+            "Coordinato",
+            "State",
+            "Institute",
+            "Client",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.072697"
+    },
+    {
+        "filename": "A_2011.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_A/LOCATION_A/A_2011.shp",
+        "site": "Site A",
+        "year": "2011",
+        "crs": "EPSG:32643",
+        "bounds": [
+            270549.6299829846,
+            2110815.3290625345,
+            271883.58089235704,
+            2113818.55116521
+        ],
+        "feature_count": 8,
+        "geometry_type": [
+            "LineString",
+            "MultiLineString"
+        ],
+        "columns": [
+            "OBJECTID",
+            "Feature_Na",
+            "Shape_Leng",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.074544"
+    },
+    {
+        "filename": "C_2011.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_B/C_2011.shp",
+        "site": "Site B",
+        "year": "2011",
+        "crs": "EPSG:32643",
+        "bounds": [
+            270235.69264382037,
+            2113815.3290625354,
+            271633.0619203437,
+            2116034.357890726
+        ],
+        "feature_count": 13,
+        "geometry_type": [
+            "LineString"
+        ],
+        "columns": [
+            "OBJECTID",
+            "Feature_Na",
+            "Shape_Leng",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.078124"
+    },
+    {
+        "filename": "Site_1_Boundary.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_B/Site_1_Boundary.shp",
+        "site": "Site B",
+        "year": "Unknown",
+        "crs": "EPSG:32643",
+        "bounds": [
+            270966.68905120343,
+            2114275.4612129517,
+            271747.74061330315,
+            2115658.722630995
+        ],
+        "feature_count": 5,
+        "geometry_type": [
+            "Polygon",
+            null
+        ],
+        "columns": [
+            "OBJECTID",
+            "CTS_CS_NO",
+            "Coordinato",
+            "Institute",
+            "State",
+            "Client",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.079464"
+    },
+    {
+        "filename": "C_2019.shp",
+        "filepath": "/Users/anjanarangarajan/Desktop/mapathon/LOCATION_B/C_2019.shp",
+        "site": "Site B",
+        "year": "2019",
+        "crs": "EPSG:32643",
+        "bounds": [
+            270232.62586936343,
+            2113815.329062535,
+            271633.0619203437,
+            2116035.813522213
+        ],
+        "feature_count": 18,
+        "geometry_type": [
+            "LineString",
+            "MultiLineString"
+        ],
+        "columns": [
+            "OBJECTID",
+            "Feature_Na",
+            "Shape_Leng",
+            "Label",
+            "geometry"
+        ],
+        "scanned_at": "2026-01-30T10:17:06.081794"
+    }
+]
